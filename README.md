@@ -2,7 +2,7 @@
 
 A small tool for starting [Just the Docs](https://just-the-docs.com/) tutorial sites. You fill in a form, list your sections and pages, and get a complete site that publishes itself to GitHub Pages.
 
-- **The builder:** <https://martinsolent.github.io/JTD-builder/Claude%20outputs/jtd-site-builder.html>
+- **The builder:** <https://martinsolent.github.io/JTD-builder/builder.html>
 - **Example site made with it:** <https://martinsolent.github.io/JTD-builder/>
 
 This repository holds both: the builder, and an example site with placeholder pages.
@@ -25,7 +25,7 @@ This repository pins version 0.12.0 in the `Gemfile`, so a new theme release wil
 
 ## Make a new site with the builder
 
-1. Open the [builder](https://martinsolent.github.io/JTD-builder/Claude%20outputs/jtd-site-builder.html). You can also download `Claude outputs/jtd-site-builder.html` and open it offline.
+1. Open the [builder](https://martinsolent.github.io/JTD-builder/builder.html). You can also download `builder.html` and open it offline.
 2. Enter the site title, description, your GitHub user name and the new repository's name.
 3. Choose the starting colours, search, the "Edit on GitHub" link and the table of contents on section pages.
 4. Add your sections and pages. Page titles must be different from each other.
@@ -103,7 +103,7 @@ The workflow file needs no change, because it asks GitHub for the current addres
 
 | Path | Purpose |
 |---|---|
-| `Claude outputs/jtd-site-builder.html` | The builder |
+| `builder.html` | The builder |
 | `scripts/jtd.py` | Creates sites, checks them and regenerates the builder |
 | `_config.yml`, `Gemfile` | Site settings and theme version |
 | `index.md`, `docs/` | Home page and tutorial pages |
