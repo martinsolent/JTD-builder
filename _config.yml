@@ -5,7 +5,7 @@ color_scheme: dark
 search_enabled: true
 url: https://martinsolent.github.io
 aux_links:
-  GitHub: "https://github.com/martinsolent/skills-builder"
+  GitHub: "https://github.com/martinsolent/JTD-builder"
 callouts:
   note:
     title: Note

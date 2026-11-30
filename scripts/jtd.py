@@ -259,6 +259,8 @@ def new(spec_file, out):
             "  warning:", "    title: Warning", "    color: red",
             "exclude:", "  - Gemfile", "  - Gemfile.lock", "  - README.md",
             "  - scripts/", "  - new-section.command", "  - new-page.command", "  - vendor/"]
+    if not spec.get("toc", True):
+        cfg += ["defaults:", "  - scope:", '      path: ""', "    values:", "      has_toc: false"]
     write(out, "_config.yml", "\n".join(cfg) + "\n")
     write(out, "Gemfile", 'source "https://rubygems.org"\n\ngem "jekyll", "~> 4.4.1"\n'
           f'gem "just-the-docs", "{version}"\n')
@@ -422,9 +424,11 @@ pre{font:13px/1.6 "JetBrains Mono",monospace;white-space:pre-wrap;margin:0}
 <label>Description<input id="description"></label>
 <label>GitHub user<input id="user" value="martinsolent"></label>
 <label>Repo name<input id="repo"></label>
+<p><small>Creating the repo on GitHub? Leave "Add a README" off, with no .gitignore or licence, so it starts empty. Add the licence later.</small></p>
 <label>Starting colours<select id="color_scheme"><option value="dark">Dark</option><option value="light">Light</option></select></label>
 <label><input type="checkbox" id="search" checked> Search</label>
 <label><input type="checkbox" id="edit_link"> "Edit on GitHub" link</label>
+<label><input type="checkbox" id="toc" checked> Table of contents on section pages</label>
 <small>Always included: light/dark button, tickable checklists, image shrinking, new section and page commands.</small>
 </div>
 <div id="sections"></div>
@@ -443,7 +447,7 @@ pre{font:13px/1.6 "JetBrains Mono",monospace;white-space:pre-wrap;margin:0}
 </main>
 <script>
 const $ = id => document.getElementById(id);
-const text = ['title', 'description', 'user', 'repo', 'color_scheme'], ticks = ['search', 'edit_link'];
+const text = ['title', 'description', 'user', 'repo', 'color_scheme'], ticks = ['search', 'edit_link', 'toc'];
 let sections = [{title: '', summary: '', tutorials: ['']}];
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 

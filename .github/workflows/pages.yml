@@ -34,3 +34,7 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+      - name: Remind about the About box
+        run: |
+          echo "Published: ${{ steps.deployment.outputs.page_url }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "First time? On the repository page, click the cog beside About and tick Use your GitHub Pages website." >> "$GITHUB_STEP_SUMMARY"
