@@ -275,6 +275,8 @@ def new(spec_file, out):
     write(out, "_includes/head_custom.html", TICKBOXES)
     write(out, "README.md", f"# {spec['title']}\n\nBuilt with Just the Docs {version}.\n\n"
           "To publish: Settings > Pages > Source > GitHub Actions.\n\n"
+          "Then click the cog beside About on the repository page and tick Use your GitHub Pages website.\n\n"
+          "If you rename the repository, update the GitHub link in _config.yml and push to rebuild the site.\n\n"
           "Check before pushing: `python3 scripts/jtd.py check .`\n")
     write(out, "scripts/jtd.py", Path(__file__).read_text(encoding="utf-8"))
 
@@ -396,6 +398,10 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+      - name: Remind about the About box
+        run: |
+          echo "Published: ${{ steps.deployment.outputs.page_url }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "First time? On the repository page, click the cog beside About and tick Use your GitHub Pages website." >> "$GITHUB_STEP_SUMMARY"
 """
 
 BUILDER = r"""<!doctype html>

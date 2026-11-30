@@ -1,11 +1,11 @@
 ---
 layout: default
-title: "This is section 2"
+title: "Section two"
 nav_order: 3
 ---
 
-# This is section 2
+# Section two
 
-This is section 2
+Put the basics into practice.
 
 Work through the pages in order.

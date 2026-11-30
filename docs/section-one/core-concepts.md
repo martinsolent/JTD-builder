@@ -1,11 +1,11 @@
 ---
 layout: default
-title: "This is page 2"
+title: "Core concepts"
 nav_order: 2
 parent: "Section one"
 ---
 
-# This is page 2
+# Core concepts
 
 ## What you'll do
 
@@ -21,7 +21,7 @@ One or two sentences on the finished result.
 
 What to do, then what you should see.
 
-<!-- ![Describe the screenshot](../../assets/images/section-one/this-is-page-2-01.png) -->
+<!-- ![Describe the screenshot](../../assets/images/section-one/core-concepts-01.png) -->
 
 ### 2. Next step
 

@@ -58,7 +58,7 @@ The zip includes the example pages. For a site with your own sections, use the b
 2. Commit and push to `main`.
 3. Open the **Actions** tab and wait for a green tick.
 4. Show the site's address on the repository page: click the cog beside **About**, tick **Use your GitHub Pages website**, and save. This is a one-off step done by hand.
-5. Add a licence.
+5. Add a licence if the repository does not have one.
 
 Your site will be at `https://your-user-name.github.io/your-repo-name/`.
 
@@ -111,3 +111,7 @@ The workflow file needs no change, because it asks GitHub for the current addres
 | `_includes/` | Light/dark button and tickable checklists |
 | `.github/workflows/pages.yml` | Builds and publishes the site |
 | `.githooks/pre-commit` | Shrinks images and blocks broken image paths |
+
+## Licence
+
+[MIT](LICENSE), © 2026 Martin Reid. You're welcome to reuse and adapt it, keeping the copyright and licence notice. [Just the Docs](https://github.com/just-the-docs/just-the-docs) is a separate project with its own MIT licence.

@@ -4,11 +4,11 @@ title: "Home"
 nav_order: 1
 ---
 
-# Home
+# JTD - Builder
 
-This is the skills test for the builder
+A starting point for Just the Docs tutorial sites.
 
 ## Tutorials
 
-- **Section one**: This is section 2
-- **This is section 2**: This is section 2
+- **Section one**: Find your feet and learn the basics
+- **Section two**: Put the basics into practice

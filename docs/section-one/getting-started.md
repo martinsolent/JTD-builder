@@ -1,11 +1,11 @@
 ---
 layout: default
-title: "nice"
+title: "Getting started"
 nav_order: 1
-parent: "This is section 2"
+parent: "Section one"
 ---
 
-# nice
+# Getting started
 
 ## What you'll do
 
@@ -21,7 +21,7 @@ One or two sentences on the finished result.
 
 What to do, then what you should see.
 
-<!-- ![Describe the screenshot](../../assets/images/this-is-section-2/nice-01.png) -->
+<!-- ![Describe the screenshot](../../assets/images/section-one/getting-started-01.png) -->
 
 ### 2. Next step
 

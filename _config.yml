@@ -1,5 +1,5 @@
-title: "skills builder"
-description: "This is the skills test for the builder"
+title: "JTD - Builder"
+description: "Build a Just the Docs tutorial site from a simple form, ready to publish on GitHub Pages"
 theme: just-the-docs
 color_scheme: dark
 search_enabled: true
