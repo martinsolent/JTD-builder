@@ -1,12 +1,12 @@
 # Narration script
 
-## 01. Create an empty repository
+## 01. Create the repository
 
-First, create a new repository on GitHub. Give it a name, make it public, and leave the README, gitignore and licence options empty.
+First, create a new repository on GitHub. Give it a name, make it public, and switch Add README on. Leave the gitignore and licence options empty.
 
 ## 02. Clone it to your Mac
 
-Next, open GitHub Desktop and clone the empty repository. This makes a copy on your Mac that stays linked to GitHub.
+Next, open GitHub Desktop and clone the repository. This makes a copy on your Mac that stays linked to GitHub.
 
 ## 03. Turn on GitHub Pages
 

@@ -430,7 +430,7 @@ pre{font:13px/1.6 "JetBrains Mono",monospace;white-space:pre-wrap;margin:0}
 <label>Description<input id="description"></label>
 <label>GitHub user<input id="user" placeholder="your GitHub user name"></label>
 <label>Repo name<input id="repo"></label>
-<p><small>Creating the repo on GitHub? Leave "Add a README" off, with no .gitignore or licence, so it starts empty. Add the licence later.</small></p>
+<p><small>Create the repo on GitHub first with "Add a README" on, so GitHub Desktop can clone it. Choose no .gitignore or licence. The site's README replaces that one when you copy the files in. Add the licence later.</small></p>
 <label>Starting colours<select id="color_scheme"><option value="dark">Dark</option><option value="light">Light</option></select></label>
 <label><input type="checkbox" id="search" checked> Search</label>
 <label><input type="checkbox" id="edit_link"> "Edit on GitHub" link</label>

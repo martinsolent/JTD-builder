@@ -33,22 +33,21 @@ This repository pins version 0.12.0 in the `Gemfile`, so a new theme release wil
 
 Then publish it with GitHub Desktop:
 
-1. Choose **File > Add Local Repository** and pick the unzipped folder.
-2. When it says the folder is not a Git repository, choose the link to create one. Leave the README box unticked, with no Git ignore and no licence.
-3. Click **Publish repository** and untick **Keep this code private**.
-4. On GitHub, go to **Settings > Pages > Source** and choose **GitHub Actions**.
-5. Open **Actions > Deploy site to Pages** and click **Run workflow**. A run that failed before you set the source can be ignored.
-
-If you already cloned an empty repository, copy everything inside the unzipped folder into it instead (press **Cmd + Shift + .** first to see hidden files), then commit and push.
+1. On GitHub, create a new public repository with the same name. Switch **Add README** on, with no `.gitignore` or licence. The README means GitHub Desktop has something to clone.
+2. Go to **Settings > Pages > Source** and choose **GitHub Actions**.
+3. In GitHub Desktop, choose **File > Clone repository** and clone it.
+4. Copy everything **inside** the unzipped folder into the clone, and replace the old `README.md` when asked. On a Mac, press **Cmd + Shift + .** first, so that hidden files such as `.github` get copied.
+5. Commit and push to `main`.
+6. Open the **Actions** tab and wait for a green tick. If a run fails, check the Pages source, open the run and click **Re-run all jobs**.
 
 **Other ways:** **Save setup file** keeps your answers for later, and `python3 scripts/jtd.py new setup.json ../my-site` builds the same site from it. **Copy setup for Claude** needs the `just-the-docs-setup` skill.
 
 ## Install this repository from a zip
 
 1. On this repository's GitHub page, choose **Code > Download ZIP** and unzip it.
-2. Create a new public repository on GitHub. Leave "Add a README" off, with no `.gitignore` or licence.
-3. Clone the empty repository to your computer.
-4. Copy everything **inside** the unzipped `JTD-builder-main` folder into the clone. On a Mac, press **Cmd + Shift + .** first, so that `.github`, `.githooks` and `.gitignore` are visible and get copied.
+2. Create a new public repository on GitHub. Switch "Add a README" on, with no `.gitignore` or licence.
+3. Clone the repository to your computer.
+4. Copy everything **inside** the unzipped `JTD-builder-main` folder into the clone. On a Mac, press **Cmd + Shift + .** first, so that `.github`, `.githooks` and `.gitignore` are visible and get copied. Replace the old `README.md` when asked.
 5. Edit `_config.yml`: change `title`, `description`, `url` (`https://your-user-name.github.io`) and the GitHub link.
 6. Follow the publishing steps.
 

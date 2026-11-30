@@ -5,8 +5,8 @@ Example used throughout: site title "My Product Docs", repo name "my-product-doc
 Sections: "Getting started" (pages "Install", "First run") and "Using the product" (pages "Daily tasks", "Troubleshooting").
 
 ## Part 1: set up the repository
-01: 01-new-repository.png - GitHub's new repository form. Name my-product-docs, Public, README off, no .gitignore, no licence.
-02: 02-clone.png - GitHub Desktop, cloning the empty repository.
+01: 01-new-repository.png - GitHub's new repository form. Name my-product-docs, Public, README on, no .gitignore, no licence.
+02: 02-clone.png - GitHub Desktop, cloning the repository.
 03: 03-pages-source.png - Settings > Pages, Source set to GitHub Actions. Warning: don't click Configure on the suggested Jekyll workflow.
 
 ## Part 2: use the builder
