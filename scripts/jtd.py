@@ -443,6 +443,7 @@ pre{font:13px/1.6 "JetBrains Mono",monospace;white-space:pre-wrap;margin:0}
 <div class="col">
 <div class="box"><pre id="tree"></pre></div>
 <div class="box" id="errors" role="status"></div>
+<button id="zip"><strong>Download site</strong></button>
 <button id="copy">Copy setup for Claude</button>
 <button id="save">Save setup file</button>
 <button id="clear">Start again</button>
@@ -451,6 +452,7 @@ pre{font:13px/1.6 "JetBrains Mono",monospace;white-space:pre-wrap;margin:0}
 <textarea id="out" hidden readonly rows="10" style="width:100%" aria-label="Setup text to copy"></textarea>
 </div>
 </main>
+<script type="application/json" id="data">__DATA__</script>
 <script>
 const $ = id => document.getElementById(id);
 const text = ['title', 'description', 'user', 'repo', 'color_scheme'], ticks = ['search', 'edit_link', 'toc'];
@@ -552,6 +554,73 @@ $('save').onclick = () => {
   const link = el('a', {href: URL.createObjectURL(new Blob([JSON.stringify(s, null, 2)], {type: 'application/json'})), download: s.repo + '-setup.json'});
   link.click();
 };
+const DATA = JSON.parse($('data').textContent);
+// Mirrors new() in jtd.py: change both together, then compare their output.
+function siteFiles(s) {
+  const files = [], q = JSON.stringify, add = (name, text, mode) => files.push({name, text, mode: mode || 0o644});
+  const page = (title, order, body, parent) => '---\nlayout: default\ntitle: ' + q(title) + '\nnav_order: ' + order + '\n' + (parent ? 'parent: ' + q(parent) + '\n' : '') + '---\n\n# ' + title + '\n\n' + body;
+  const cfg = ['title: ' + q(s.title), 'description: ' + q(s.description), 'theme: just-the-docs', 'color_scheme: ' + s.color_scheme, 'search_enabled: ' + s.search];
+  if (s.user && s.repo) {
+    const link = 'https://github.com/' + s.user + '/' + s.repo;
+    cfg.push('url: https://' + s.user.toLowerCase() + '.github.io', 'aux_links:', '  GitHub: ' + q(link));
+    if (s.edit_link) cfg.push('gh_edit_link: true', 'gh_edit_repository: ' + q(link), 'gh_edit_branch: main', 'gh_edit_view_mode: tree');
+  }
+  cfg.push('callouts:', '  note:', '    title: Note', '    color: purple', '  warning:', '    title: Warning', '    color: red',
+    'exclude:', '  - Gemfile', '  - Gemfile.lock', '  - README.md', '  - scripts/', '  - new-section.command', '  - new-page.command', '  - vendor/');
+  if (!s.toc) cfg.push('defaults:', '  - scope:', '      path: ""', '    values:', '      has_toc: false');
+  add('_config.yml', cfg.join('\n') + '\n');
+  add('Gemfile', 'source "https://rubygems.org"\n\ngem "jekyll", "~> 4.4.1"\ngem "just-the-docs", "' + DATA.version + '"\n');
+  add('.gitignore', '_site/\n.jekyll-cache/\n.sass-cache/\nvendor/\n.bundle/\nGemfile.lock\n.DS_Store\n~$*\n');
+  add('.github/workflows/pages.yml', DATA.workflow);
+  add('.githooks/pre-commit', DATA.hook, 0o755);
+  add('new-section.command', DATA.newsection, 0o755);
+  add('new-page.command', DATA.newpage, 0o755);
+  add('_includes/header_custom.html', DATA.toggle);
+  add('_includes/head_custom.html', DATA.tickboxes);
+  add('README.md', '# ' + s.title + '\n\nBuilt with Just the Docs ' + DATA.version + '.\n\n'
+    + 'To publish: Settings > Pages > Source > GitHub Actions.\n\n'
+    + 'Then click the cog beside About on the repository page and tick Use your GitHub Pages website.\n\n'
+    + 'If you rename the repository, update the GitHub link in _config.yml and push to rebuild the site.\n\n'
+    + 'Check before pushing: `python3 scripts/jtd.py check .`\n');
+  add('scripts/jtd.py', DATA.script);
+  const listing = s.sections.map(x => ('- **' + x.title + '**: ' + x.summary).replace(/[: ]+$/, '') + '\n').join('');
+  add('index.md', page('Home', 1, s.description + '\n\n## Tutorials\n\n' + listing));
+  s.sections.forEach((x, i) => {
+    const folder = slug(x.title);
+    add('docs/' + folder + '/index.md', page(x.title, i + 2, x.summary + '\n\nWork through the pages in order.\n'));
+    add('assets/images/' + folder + '/.gitkeep', '');
+    x.tutorials.forEach((t, j) => add('docs/' + folder + '/' + slug(t) + '.md',
+      page(t, j + 1, DATA.tutorial.split('SECTION').join(folder).split('PAGE').join(slug(t)), x.title)));
+  });
+  return files;
+}
+// A plain (uncompressed) ZIP that keeps Unix permissions, so the commands stay runnable.
+function zip(folder, files) {
+  const enc = new TextEncoder(), table = Array.from({length: 256}, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+  const crc = bytes => (bytes.reduce((c, b) => table[(c ^ b) & 255] ^ (c >>> 8), 0xffffffff) ^ 0xffffffff) >>> 0;
+  const record = fields => { const out = []; fields.forEach(([size, v]) => { for (let i = 0; i < size; i++) out.push((v >>> (8 * i)) & 255); }); return new Uint8Array(out); };
+  const now = new Date(), time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  const parts = [], index = [];
+  let offset = 0;
+  files.forEach(f => {
+    const name = enc.encode(folder + '/' + f.name), data = enc.encode(f.text);
+    const shared = [[2, 20], [2, 0x800], [2, 0], [2, time], [2, date], [4, crc(data)], [4, data.length], [4, data.length], [2, name.length], [2, 0]];
+    const local = record([[4, 0x04034b50], ...shared]);
+    parts.push(local, name, data);
+    index.push(record([[4, 0x02014b50], [2, 0x314], ...shared, [2, 0], [2, 0], [2, 0], [4, ((0o100000 | f.mode) << 16) >>> 0], [4, offset]]), name);
+    offset += local.length + name.length + data.length;
+  });
+  const size = index.reduce((n, p) => n + p.length, 0);
+  const end = record([[4, 0x06054b50], [2, 0], [2, 0], [2, files.length], [2, files.length], [4, size], [4, offset], [2, 0]]);
+  return new Blob([...parts, ...index, end], {type: 'application/zip'});
+}
+$('zip').onclick = () => {
+  const s = ready();
+  if (!s) return;
+  el('a', {href: URL.createObjectURL(zip(s.repo, siteFiles(s))), download: s.repo + '.zip'}).click();
+  $('message').textContent = 'Downloaded ' + s.repo + '.zip. Unzip it to get your site folder.';
+};
 $('clear').onclick = () => {
   if (!confirm('Clear everything?')) return;
   try { localStorage.removeItem('jtd-builder'); } catch (e) {}
@@ -574,6 +643,9 @@ if __name__ == "__main__":
     elif len(a) == 2 and a[0] == "check":
         check(a[1])
     elif len(a) == 2 and a[0] == "builder":
-        Path(a[1]).write_text(BUILDER, encoding="utf-8")
+        data = json.dumps({"version": VERSION, "workflow": WORKFLOW, "hook": HOOK, "newsection": NEWSECTION,
+                           "newpage": NEWPAGE, "toggle": TOGGLE, "tickboxes": TICKBOXES, "tutorial": TUTORIAL,
+                           "script": Path(__file__).read_text(encoding="utf-8")}).replace("<", "\\u003c")
+        Path(a[1]).write_text(BUILDER.replace("__DATA__", data), encoding="utf-8")
     else:
         sys.exit(__doc__)

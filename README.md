@@ -29,17 +29,19 @@ This repository pins version 0.12.0 in the `Gemfile`, so a new theme release wil
 2. Enter the site title, description, your GitHub user name and the new repository's name.
 3. Choose the starting colours, search, the "Edit on GitHub" link and the table of contents on section pages.
 4. Add your sections and pages. Page titles must be different from each other.
-5. Generate the files in one of two ways.
+5. Click **Download site** and unzip the file. You now have a folder named after your repository, holding the whole site. No Terminal or Python is needed.
 
-**With Claude** (needs the `just-the-docs-setup` skill): choose **Copy setup for Claude** and paste it into a chat.
+Then publish it with GitHub Desktop:
 
-**Without Claude** (needs Python 3): choose **Save setup file**, then run this from a copy of this repository, changing the file name and folder to yours:
+1. Choose **File > Add Local Repository** and pick the unzipped folder.
+2. When it says the folder is not a Git repository, choose the link to create one. Leave the README box unticked, with no Git ignore and no licence.
+3. Click **Publish repository** and untick **Keep this code private**.
+4. On GitHub, go to **Settings > Pages > Source** and choose **GitHub Actions**.
+5. Open **Actions > Deploy site to Pages** and click **Run workflow**. A run that failed before you set the source can be ignored.
 
-```
-python3 scripts/jtd.py new my-repo-setup.json ../my-site
-```
+If you already cloned an empty repository, copy everything inside the unzipped folder into it instead (press **Cmd + Shift + .** first to see hidden files), then commit and push.
 
-The folder you name must be empty or not exist yet. Then follow the publishing steps below with the files in it.
+**Other ways:** **Save setup file** keeps your answers for later, and `python3 scripts/jtd.py new setup.json ../my-site` builds the same site from it. **Copy setup for Claude** needs the `just-the-docs-setup` skill.
 
 ## Install this repository from a zip
 
