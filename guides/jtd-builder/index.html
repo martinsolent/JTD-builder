@@ -1,0 +1,173 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build a documentation site with Just the Docs</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#30363d;--text:#e6edf3;--muted:#9da7b3;--link:#79c0ff;--tip:#3fb950;--warn:#d29922}
+:root[data-theme=light]{--bg:#fff;--card:#f6f8fa;--line:#d0d7de;--text:#1f2328;--muted:#59636e;--link:#0969da;--tip:#1a7f37;--warn:#9a6700}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 "DM Sans",system-ui,sans-serif}
+a{color:var(--link)}header,.wrap{max-width:1200px;margin:auto;padding:16px}h1{margin:.2em 0;line-height:1.2}
+button,select{font:inherit;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 12px;cursor:pointer}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+progress{width:100%;height:8px;accent-color:var(--tip)}.wrap{display:flex;gap:24px;align-items:flex-start}
+nav{width:270px;flex:none;font-size:15px}nav ul{list-style:none;padding:0;margin:0}nav .part{font-weight:700;margin-top:14px}nav a{display:block;padding:2px 8px;border-radius:6px;text-decoration:none}nav a[aria-current]{background:var(--card);font-weight:700}
+nav a.ticked::after{content:" \2713";color:var(--tip)}main{flex:1;min-width:0}
+.step{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:20px}.step.speaking{border-color:var(--link);box-shadow:0 0 0 2px var(--link)}
+.eyebrow{margin:0;color:var(--muted);font-size:14px}h2{margin:.1em 0 .4em;line-height:1.3}.num,code,pre{font-family:"JetBrains Mono",monospace}.num{color:var(--muted)}code{font-size:.9em;overflow-wrap:anywhere}
+.cmd{display:flex;gap:8px;align-items:flex-start;margin:0 0 12px}.cmd pre{flex:1;min-width:0;margin:0;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;white-space:pre-wrap}
+.note{border-left:4px solid var(--tip);padding:6px 12px;background:var(--bg)}.note.warning{border-color:var(--warn)}
+.shot{display:block;width:100%;padding:0;border:1px solid var(--line);cursor:zoom-in;background:none}.shot img{display:block;width:100%;height:auto;border-radius:6px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}.one .step{display:none}.one .step.on{display:block}.pn{display:none;gap:10px}.one .pn{display:flex}
+dialog{max-width:96vw;max-height:96vh;padding:8px;background:var(--card);color:var(--text);border:1px solid var(--line)}dialog img{max-width:100%;display:block}
+.sr{position:absolute;left:-9999px}
+@media(max-width:800px){.wrap{flex-direction:column}nav{width:100%}main{width:100%}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+@media print{:root{--bg:#fff;--card:#fff;--line:#999;--text:#000;--muted:#333;--link:#000}nav,.bar,.controls,.pn,.copy,progress{display:none!important}.one .step,.step{display:block;break-inside:avoid}}
+</style></head><body class="one">
+<header><h1>Build a documentation site with Just the Docs</h1>
+<p>Create a free documentation or tutorial website on GitHub Pages, then keep it up to date. For a Mac with GitHub Desktop and a GitHub account. About 30 minutes, 21 steps.</p>
+<p class="note"><strong>About the pictures:</strong> builder screens are real captures. Screens marked "Simplified illustration" are drawings with made-up names, so your own may look a little different.</p>
+<div class="bar"><button type="button" id="mode">Show all</button><button type="button" id="theme">Light mode</button>
+<label>Voice <select id="voice"></select></label><label>Speed <input type="range" id="rate" min="0.75" max="1.5" step="0.05" value="1"></label>
+<label><input type="checkbox" id="auto"> Auto-play narration</label><span title="Voices depend on your browser and device. Edge and Chrome usually offer the most natural ones." tabindex="0" aria-label="Voices depend on your browser and device. Edge and Chrome usually offer the most natural ones.">&#9432;</span></div>
+<p id="count"></p><progress id="bar" max="21" value="1" aria-label="Progress"></progress><p class="sr" id="live" aria-live="polite"></p></header>
+<div class="wrap"><nav aria-label="Steps"><ul><li class=part>Set up the repository</li><li><a href="#s1" data-go="0">1. Create an empty repository</a></li><li><a href="#s2" data-go="1">2. Clone it to your Mac</a></li><li><a href="#s3" data-go="2">3. Turn on GitHub Pages</a></li><li class=part>Use the builder</li><li><a href="#s4" data-go="3">4. Download the builder</a></li><li><a href="#s5" data-go="4">5. Describe your site</a></li><li><a href="#s6" data-go="5">6. Choose your options</a></li><li><a href="#s7" data-go="6">7. Add sections and pages</a></li><li><a href="#s8" data-go="7">8. Save the setup file</a></li><li><a href="#s9" data-go="8">9. Generate the site</a></li><li><a href="#s10" data-go="9">10. Copy the files into your clone</a></li><li><a href="#s11" data-go="10">11. Commit and push</a></li><li><a href="#s12" data-go="11">12. Wait for the green tick</a></li><li><a href="#s13" data-go="12">13. Show the address in About</a></li><li><a href="#s14" data-go="13">14. Visit your site</a></li><li class=part>Update your site</li><li><a href="#s15" data-go="14">15. Write a page</a></li><li><a href="#s16" data-go="15">16. Add an image</a></li><li><a href="#s17" data-go="16">17. Add a page</a></li><li><a href="#s18" data-go="17">18. Add a section</a></li><li><a href="#s19" data-go="18">19. Check for problems</a></li><li><a href="#s20" data-go="19">20. Publish the update</a></li><li><a href="#s21" data-go="20">21. See the result</a></li></ul></nav><main><section class=step id="s1" data-narration="First, create a new repository on GitHub. Give it a name, make it public, and leave the README, gitignore and licence options empty.">
+<p class=eyebrow>Set up the repository</p><h2 tabindex="-1"><span class=num>01</span> Create an empty repository</h2>
+<p>On GitHub, start a <strong>New repository</strong>. Enter <code>my-product-docs</code> as the <strong>Repository name</strong>, keep it <strong>Public</strong>, leave <strong>Add README</strong> off, and choose no .gitignore and no license. Then click <strong>Create repository</strong>.</p><p class="note why"><strong>Why:</strong> A repository is the online folder that holds your site. It needs to start empty so nothing clashes with the files you add.</p>
+<button type=button class=shot><img src="images/01-new-repository.png" alt="New repository form with the name my-product-docs, Public, README off, no .gitignore and no license highlighted." loading=lazy></button>
+<div class=controls><button type=button class=play>Play</button><button type=button class=pause>Pause</button><button type=button class=stop>Stop</button><label><input type=checkbox class=done> Mark as done</label></div></section>
+<section class=step id="s2" data-narration="Next, open GitHub Desktop and clone the empty repository. This makes a copy on your Mac that stays linked to GitHub.">
+<p class=eyebrow>Set up the repository</p><h2 tabindex="-1"><span class=num>02</span> Clone it to your Mac</h2>
+<p>In GitHub Desktop, choose <strong>File &gt; Clone repository</strong>, pick <code>my-product-docs</code> and click <strong>Clone</strong>.</p><p class="note tip"><strong>Tip:</strong> Cloning means making a copy on your computer that stays linked to GitHub. Note where it is saved.</p>
+<button type=button class=shot><img src="images/02-clone.png" alt="GitHub Desktop clone window with the repository selected and the Clone button highlighted." loading=lazy></button>
+<div class=controls><button type=button class=play>Play</button><button type=button class=pause>Pause</button><button type=button class=stop>Stop</button><label><input type=checkbox class=done> Mark as done</label></div></section>
+<section class=step id="s3" data-narration="In the repository settings, open Pages and set the source to GitHub Actions. Do not configure the suggested workflow, because your site has its own.">
+<p class=eyebrow>Set up the repository</p><h2 tabindex="-1"><span class=num>03</span> Turn on GitHub Pages</h2>
+<p>On the repository page, go to <strong>Settings &gt; Pages</strong>. Under <strong>Source</strong>, choose <strong>GitHub Actions</strong>.</p><p class="note warning"><strong>Warning:</strong> Do not click Configure on the suggested Jekyll workflow. Your site brings its own. If the Source option is not there yet because the repository is empty, come back after step 11, then run the workflow from the Actions tab.</p>
+<button type=button class=shot><img src="images/03-pages-source.png" alt="Pages settings with Source set to GitHub Actions and a note not to click Configure." loading=lazy></button>
+<div class=controls><button type=button class=play>Play</button><button type=button class=pause>Pause</button><button type=button class=stop>Stop</button><label><input type=checkbox class=done> Mark as done</label></div></section>
+<section class=step id="s4" data-narration="Now download the builder. Open the J T D builder repository, choose Code, then Download Zip, and unzip it in your Downloads folder.">
+<p class=eyebrow>Use the builder</p><h2 tabindex="-1"><span class=num>04</span> Download the builder</h2>
+<p>Open <a href="https://github.com/martinsolent/JTD-builder">github.com/martinsolent/JTD-builder</a>, click <strong>Code</strong>, then <strong>Download ZIP</strong>. Unzip it in your Downloads folder.</p><p class="note why"><strong>Why:</strong> The form runs in your browser, but turning it into site files uses a script that comes in the ZIP.</p>
+<button type=button class=shot><img src="images/04-get-builder.png" alt="JTD-builder repository with the Code menu open and Download ZIP highlighted." loading=lazy></button>
+<div class=controls><button type=button class=play>Play</button><button type=button class=pause>Pause</button><button type=button class=stop>Stop</button><label><input type=checkbox class=done> Mark as done</label></div></section>
+<section class=step id="s5" data-narration="Open the builder in your browser. Add a title, a short description, your GitHub user name, and the same repository name you chose earlier.">
+<p class=eyebrow>Use the builder</p><h2 tabindex="-1"><span class=num>05</span> Describe your site</h2>
+<p>Open the <a href="https://martinsolent.github.io/JTD-builder/builder.html">builder</a>. Fill in the <strong>Site title</strong>, <strong>Description</strong>, your <strong>GitHub user</strong> name and the <strong>Repo name</strong>.</p><p class="note tip"><strong>Tip:</strong> The repo name must match the repository you made in step 1.</p>
+<button type=button class=shot><img src="images/05-builder-details.png" alt="Builder form with site title, description, GitHub user and repo name filled in." loading=lazy></button>
+<div class=controls><button type=button class=play>Play</button><button type=button class=pause>Pause</button><button type=button class=stop>Stop</button><label><input type=checkbox class=done> Mark as done</label></div></section>
+<section class=step id="s6" data-narration="Choose your starting colours, then decide whether you want search, an edit link, and a table of contents on section pages.">
+<p class=eyebrow>Use the builder</p><h2 tabindex="-1"><span class=num>06</span> Choose your options</h2>
+<p>Pick the <strong>Starting colours</strong>. Tick or untick <strong>Search</strong>, the <strong>Edit on GitHub</strong> link and <strong>Table of contents on section pages</strong>.</p><p class="note tip"><strong>Tip:</strong> The defaults are a sensible start. Visitors can still switch between light and dark.</p>
+<button type=button class=shot><img src="images/06-builder-options.png" alt="Builder options for colours, search, edit link and table of contents." loading=lazy></button>
+<div class=controls><button type=button class=play>Play</button><button type=button class=pause>Pause</button><button type=button class=stop>Stop</button><label><input type=checkbox class=done> Mark as done</label></div></section>
+<section class=step id="s7" data-narration="Add your sections and the pages inside them. Keep every title different, and check that the panel on the right says Ready.">
+<p class=eyebrow>Use the builder</p><h2 tabindex="-1"><span class=num>07</span> Add sections and pages</h2>
+<p>Name your first section and its pages. Use <strong>Add page</strong> and <strong>Add section</strong> for more. The panel on the right shows the structure.</p><p class="note warning"><strong>Warning:</strong> Every page title must be different. The panel says Ready when there is nothing left to fix.</p>
+<button type=button class=shot><img src="images/07-builder-sections.png" alt="Builder showing two sections with two pages each, and the preview marked Ready." loading=lazy></button>
+<div class=controls><button type=button class=play>Play</button><button type=button class=pause>Pause</button><button type=button class=stop>Stop</button><label><input type=checkbox class=done> Mark as done</label></div></section>
+<section class=step id="s8" data-narration="Click Save setup file. This downloads a small file that records all your choices.">
+<p class=eyebrow>Use the builder</p><h2 tabindex="-1"><span class=num>08</span> Save the setup file</h2>
+<p>Click <strong>Save setup file</strong>. Your browser downloads <code>my-product-docs-setup.json</code>, usually to Downloads.</p><p class="note tip"><strong>Tip:</strong> Keep this file. Load a saved setup brings your answers back if you want to start over.</p>
+<button type=button class=shot><img src="images/08-save-setup.png" alt="Builder with the Save setup file button highlighted." loading=lazy></button>
+<div class=controls><button type=button class=play>Play</button><button type=button class=pause>Pause</button><button type=button class=stop>Stop</button><label><input type=checkbox class=done> Mark as done</label></div></section>
+<section class=step id="s9" data-narration="Open Terminal and run the two commands shown. The script writes your site into a new folder and checks it.">
+<p class=eyebrow>Use the builder</p><h2 tabindex="-1"><span class=num>09</span> Generate the site</h2>
+<p>Open <strong>Terminal</strong> and run these two commands. You should see <strong>Checks passed</strong>.</p><div class=cmd><pre><code>cd ~/Downloads/JTD-builder-main
+python3 scripts/jtd.py new ~/Downloads/my-product-docs-setup.json ~/Downloads/my-product-docs-site</code></pre><button type=button class=copy>Copy</button></div><p class="note tip"><strong>Tip:</strong> On a Mac that has not used Python before, you may be asked to install the command line developer tools. Accept, then run the command again.</p>
+<button type=button class=shot><img src="images/09-generate.png" alt="Terminal showing the generate command followed by Checks passed." loading=lazy></button>
+<div class=controls><button type=button class=play>Play</button><button type=button class=pause>Pause</button><button type=button class=stop>Stop</button><label><input type=checkbox class=done> Mark as done</label></div></section>
+<section class=step id="s10" data-narration="Show hidden files in Finder, then copy everything from the generated folder into your clone. Make sure the dot github folder goes too.">
+<p class=eyebrow>Use the builder</p><h2 tabindex="-1"><span class=num>10</span> Copy the files into your clone</h2>
+<p>In Finder, open <code>my-product-docs-site</code> and press <strong>Cmd + Shift + .</strong> to show hidden files. Select everything, copy it, and paste it into your <code>my-product-docs</code> clone.</p><p class="note warning"><strong>Warning:</strong> .github is easy to leave behind. Without it, nothing gets published.</p>
+<button type=button class=shot><img src="images/10-copy-files.png" alt="Two Finder windows: generated files on the left, the clone on the right, hidden files highlighted." loading=lazy></button>
+<div class=controls><button type=button class=play>Play</button><button type=button class=pause>Pause</button><button type=button class=stop>Stop</button><label><input type=checkbox class=done> Mark as done</label></div></section>
+<section class=step id="s11" data-narration="Back in GitHub Desktop, write a short summary, commit to main, and then push. Your files are now on GitHub.">
+<p class=eyebrow>Use the builder</p><h2 tabindex="-1"><span class=num>11</span> Commit and push</h2>
+<p>In GitHub Desktop, type a summary, click <strong>Commit to main</strong>, then <strong>Push origin</strong> (it may say <strong>Publish branch</strong> the first time).</p><p class="note why"><strong>Why:</strong> Committing saves a snapshot. Pushing sends it to GitHub. The branch must be called main.</p>
+<button type=button class=shot><img src="images/11-commit-push.png" alt="GitHub Desktop listing the new files with a summary typed and Commit to main highlighted." loading=lazy></button>
+<div class=controls><button type=button class=play>Play</button><button type=button class=pause>Pause</button><button type=button class=stop>Stop</button><label><input type=checkbox class=done> Mark as done</label></div></section>
+<section class=step id="s12" data-narration="Open the Actions tab and wait for the green tick. That means your site has been built and published.">
+<p class=eyebrow>Use the builder</p><h2 tabindex="-1"><span class=num>12</span> Wait for the green tick</h2>
+<p>Open the <strong>Actions</strong> tab on GitHub. Wait until the run shows a green tick.</p><p class="note tip"><strong>Tip:</strong> If it fails, click the run to read which step stopped.</p>
+<button type=button class=shot><img src="images/12-actions-green.png" alt="Actions tab showing a successful build and deploy." loading=lazy></button>
+<div class=controls><button type=button class=play>Play</button><button type=button class=pause>Pause</button><button type=button class=stop>Stop</button><label><input type=checkbox class=done> Mark as done</label></div></section>
+<section class=step id="s13" data-narration="Click the cog beside About and tick Use your GitHub Pages website, so visitors can find your site.">
+<p class=eyebrow>Use the builder</p><h2 tabindex="-1"><span class=num>13</span> Show the address in About</h2>
+<p>On the repository page, click the cog beside <strong>About</strong>, tick <strong>Use your GitHub Pages website</strong> and save.</p><p class="note why"><strong>Why:</strong> People who find the repository can then reach the site in one click. You only do this once.</p>
+<button type=button class=shot><img src="images/13-about.png" alt="Repository details window with Use your GitHub Pages website ticked." loading=lazy></button>
+<div class=controls><button type=button class=play>Play</button><button type=button class=pause>Pause</button><button type=button class=stop>Stop</button><label><input type=checkbox class=done> Mark as done</label></div></section>
+<section class=step id="s14" data-narration="Visit your new address. You now have a live documentation site with a menu and search.">
+<p class=eyebrow>Use the builder</p><h2 tabindex="-1"><span class=num>14</span> Visit your site</h2>
+<p>Go to <code>https://your-name.github.io/my-product-docs/</code>, using your own user name. Your site is live.</p><p class="note tip"><strong>Tip:</strong> Add a licence file now so others know how they may reuse your work.</p>
+<button type=button class=shot><img src="images/14-live-site.png" alt="Published home page with a side menu, search box and list of sections." loading=lazy></button>
+<div class=controls><button type=button class=play>Play</button><button type=button class=pause>Pause</button><button type=button class=stop>Stop</button><label><input type=checkbox class=done> Mark as done</label></div></section>
+<section class=step id="s15" data-narration="To write content, open a page in a text editor and replace the placeholder text. The file uses Markdown, a simple way of formatting plain text.">
+<p class=eyebrow>Update your site</p><h2 tabindex="-1"><span class=num>15</span> Write a page</h2>
+<p>Open a file such as <code>docs/getting-started/install.md</code> in any text editor. Replace the placeholder text and save.</p><p class="note warning"><strong>Warning:</strong> Leave the lines between the two --- markers alone unless you mean to change the title or menu order.</p>
+<button type=button class=shot><img src="images/15-edit-page.png" alt="The install page file in a text editor with a new sentence highlighted." loading=lazy></button>
+<div class=controls><button type=button class=play>Play</button><button type=button class=pause>Pause</button><button type=button class=stop>Stop</button><label><input type=checkbox class=done> Mark as done</label></div></section>
+<section class=step id="s16" data-narration="Save images in the matching section folder, then link to them from your page. The words in square brackets describe the picture for people who cannot see it.">
+<p class=eyebrow>Update your site</p><h2 tabindex="-1"><span class=num>16</span> Add an image</h2>
+<p>Put the picture in <code>assets/images/getting-started/</code>, keeping it under 500 KB. Add a line like the one below to your page.</p><div class=cmd><pre><code>![The installer window](../../assets/images/getting-started/install-01.png)</code></pre><button type=button class=copy>Copy</button></div><p class="note warning"><strong>Warning:</strong> The path must start with ../../ and not with a slash, or the image will break on the live site.</p>
+<button type=button class=shot><img src="images/16-add-image.png" alt="An image file in the section folder and the Markdown line that displays it." loading=lazy></button>
+<div class=controls><button type=button class=play>Play</button><button type=button class=pause>Pause</button><button type=button class=stop>Stop</button><label><input type=checkbox class=done> Mark as done</label></div></section>
+<section class=step id="s17" data-narration="Need another page? Run new page, pick the section, and type a name. The file and menu entry are set up for you.">
+<p class=eyebrow>Update your site</p><h2 tabindex="-1"><span class=num>17</span> Add a page</h2>
+<p>In Terminal, move into your clone and run the command. Choose a section number, type the page name, then press Return on an empty line to finish.</p><div class=cmd><pre><code>cd ~/Documents/GitHub/my-product-docs
+./new-page.command</code></pre><button type=button class=copy>Copy</button></div><p class="note tip"><strong>Tip:</strong> If it will not run, use: chmod +x new-section.command new-page.command .githooks/pre-commit</p>
+<button type=button class=shot><img src="images/17-new-page.png" alt="Terminal adding a page called Updates to the Getting started section." loading=lazy></button>
+<div class=controls><button type=button class=play>Play</button><button type=button class=pause>Pause</button><button type=button class=stop>Stop</button><label><input type=checkbox class=done> Mark as done</label></div></section>
+<section class=step id="s18" data-narration="To add a whole section, run new section, then give it a name and its first pages.">
+<p class=eyebrow>Update your site</p><h2 tabindex="-1"><span class=num>18</span> Add a section</h2>
+<p>Run the command below. Give the section a name, an optional description and at least one page.</p><div class=cmd><pre><code>./new-section.command</code></pre><button type=button class=copy>Copy</button></div><p class="note tip"><strong>Tip:</strong> New sections are added to the list on your home page.</p>
+<button type=button class=shot><img src="images/18-new-section.png" alt="Terminal adding a section called Reference with a page called Glossary." loading=lazy></button>
+<div class=controls><button type=button class=play>Play</button><button type=button class=pause>Pause</button><button type=button class=stop>Stop</button><label><input type=checkbox class=done> Mark as done</label></div></section>
+<section class=step id="s19" data-narration="Before publishing a change, run the check. It looks for broken image paths, large files and menu problems.">
+<p class=eyebrow>Update your site</p><h2 tabindex="-1"><span class=num>19</span> Check for problems</h2>
+<p>Run the check before you commit. Fix anything it lists.</p><div class=cmd><pre><code>python3 scripts/jtd.py check .</code></pre><button type=button class=copy>Copy</button></div><p class="note why"><strong>Why:</strong> It catches broken image paths, large files and menu mistakes before visitors do.</p>
+<button type=button class=shot><img src="images/19-check.png" alt="Terminal showing the check command and Checks passed." loading=lazy></button>
+<div class=controls><button type=button class=play>Play</button><button type=button class=pause>Pause</button><button type=button class=stop>Stop</button><label><input type=checkbox class=done> Mark as done</label></div></section>
+<section class=step id="s20" data-narration="Commit and push your changes. GitHub rebuilds the site automatically.">
+<p class=eyebrow>Update your site</p><h2 tabindex="-1"><span class=num>20</span> Publish the update</h2>
+<p>In GitHub Desktop, commit your changes and push.</p><p class="note tip"><strong>Tip:</strong> Every push to main rebuilds the site. Watch the Actions tab for the tick.</p>
+<button type=button class=shot><img src="images/20-push-update.png" alt="GitHub Desktop with the changed pages listed and a summary typed." loading=lazy></button>
+<div class=controls><button type=button class=play>Play</button><button type=button class=pause>Pause</button><button type=button class=stop>Stop</button><label><input type=checkbox class=done> Mark as done</label></div></section>
+<section class=step id="s21" data-narration="Refresh your site and you will see your changes. That is the whole cycle: edit, check, commit and push.">
+<p class=eyebrow>Update your site</p><h2 tabindex="-1"><span class=num>21</span> See the result</h2>
+<p>Refresh your site. The new text, image, pages and section appear.</p><p class="note tip"><strong>Tip:</strong> If you still see the old version, wait a minute and refresh again.</p>
+<button type=button class=shot><img src="images/21-updated-site.png" alt="Updated Install page with new text and image, and the new Updates page in the menu." loading=lazy></button>
+<div class=controls><button type=button class=play>Play</button><button type=button class=pause>Pause</button><button type=button class=stop>Stop</button><label><input type=checkbox class=done> Mark as done</label></div></section>
+<div class="pn"><button type="button" id="prev">&larr; Previous</button><button type="button" id="next">Next &rarr;</button></div></main></div>
+<dialog id="zoom" aria-label="Enlarged picture"><form method="dialog"><button>Close</button></form><img alt=""></dialog>
+<script>
+const $=s=>document.querySelector(s), steps=[...document.querySelectorAll('.step')], links=[...document.querySelectorAll('nav a')];
+const store={get(k){try{return localStorage.getItem('jtdg-'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('jtdg-'+k,v)}catch(e){}}};
+const synth=window.speechSynthesis, audio=new Audio(); let at=0;
+const one=()=>document.body.classList.contains('one');
+function stop(){if(synth)synth.cancel();audio.pause();audio.onerror=audio.onended=null;steps.forEach(s=>s.classList.remove('speaking'))}
+function speak(i){if(!synth)return;const u=new SpeechSynthesisUtterance(steps[i].dataset.narration);const v=synth.getVoices().find(v=>v.name===$('#voice').value);if(v){u.voice=v;u.lang=v.lang}u.rate=+$('#rate').value;u.onend=()=>steps[i].classList.remove('speaking');synth.speak(u)}
+function play(i){stop();steps[i].classList.add('speaking');speak(i)}
+function show(i,move){stop();at=Math.max(0,Math.min(steps.length-1,i));steps.forEach((s,j)=>s.classList.toggle('on',j===at));links.forEach((a,j)=>j===at?a.setAttribute('aria-current','step'):a.removeAttribute('aria-current'));
+$('#count').textContent='Step '+(at+1)+' of '+steps.length;$('#bar').value=at+1;$('#prev').disabled=at===0;$('#next').disabled=at===steps.length-1;store.set('at',at);
+if(move){$('#live').textContent=$('#count').textContent+': '+steps[at].querySelector('h2').textContent;steps[at].querySelector('h2').focus({preventScroll:true});steps[at].scrollIntoView({block:'start'});if($('#auto').checked&&one())play(at)}}
+$('#prev').onclick=()=>show(at-1,true);$('#next').onclick=()=>show(at+1,true);
+links.forEach((a,i)=>a.onclick=e=>{e.preventDefault();show(i,true)});
+document.addEventListener('keydown',e=>{if(!one()||$('#zoom').open||/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight')show(at+1,true);if(e.key==='ArrowLeft')show(at-1,true)});
+$('#mode').onclick=()=>{document.body.classList.toggle('one');$('#mode').textContent=one()?'Show all':'Step by step';show(at)};
+let theme=store.get('theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
+function paint(){document.documentElement.dataset.theme=theme;$('#theme').textContent=theme==='dark'?'Light mode':'Dark mode'}
+$('#theme').onclick=()=>{theme=theme==='dark'?'light':'dark';store.set('theme',theme);paint()};paint();
+steps.forEach((s,i)=>{s.querySelector('.play').onclick=()=>{if(synth&&synth.paused){synth.resume();if(synth.speaking)return}at=i;play(i)};
+s.querySelector('.pause').onclick=()=>synth&&synth.pause();s.querySelector('.stop').onclick=stop;
+if(!synth)s.querySelectorAll('.play,.pause,.stop').forEach(b=>b.hidden=true);
+const box=s.querySelector('.done');box.checked=store.get('done'+i)==='1';links[i].classList.toggle('ticked',box.checked);
+box.onchange=()=>{store.set('done'+i,box.checked?'1':'0');links[i].classList.toggle('ticked',box.checked)};
+s.querySelector('.shot').onclick=()=>{const img=s.querySelector('img'),z=$('#zoom img');z.src=img.src;z.alt=img.alt;$('#zoom').showModal()};
+const c=s.querySelector('.copy');if(c)c.onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(s.querySelector('.cmd code').textContent).then(()=>{c.textContent='Copied';setTimeout(()=>c.textContent='Copy',1500)})});
+function voices(){if(!synth)return;const all=synth.getVoices().slice().sort((a,b)=>(b.lang.startsWith('en')-a.lang.startsWith('en'))||a.lang.localeCompare(b.lang));if(!all.length)return;
+$('#voice').replaceChildren(...all.map(v=>new Option(v.name+' ('+v.lang+')',v.name)));const pick=all.find(v=>v.name===store.get('voice'))||all.find(v=>v.lang==='en-GB')||all.find(v=>v.lang.startsWith('en'))||all[0];$('#voice').value=pick.name}
+if(synth){synth.addEventListener('voiceschanged',voices);voices()}
+$('#voice').onchange=()=>store.set('voice',$('#voice').value);$('#rate').value=store.get('rate')||1;$('#rate').onchange=()=>store.set('rate',$('#rate').value);
+addEventListener('pagehide',stop);
+show(+store.get('at')||0);
+</script></body></html>
