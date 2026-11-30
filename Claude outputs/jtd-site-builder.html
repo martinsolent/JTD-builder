@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Just the Docs site builder</title>
+<style>
+body{font:15px/1.5 "DM Sans",system-ui,sans-serif;background:#0d1117;color:#e6edf3;margin:0;padding:16px}
+main{max-width:960px;margin:auto;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+h1{max-width:960px;margin:0 auto 12px;font-size:22px}
+.col{flex:1 1 320px;min-width:0}
+.box{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:12px;margin-bottom:12px}
+label{display:block;margin-bottom:8px}
+input:not([type=checkbox]):not([type=file]),select{display:block;width:100%;box-sizing:border-box;font:inherit;background:#0d1117;color:inherit;border:1px solid #30363d;border-radius:6px;padding:6px}
+button{font:inherit;background:#21262d;color:inherit;border:1px solid #30363d;border-radius:6px;padding:4px 10px;cursor:pointer}
+.row{display:flex;gap:6px;margin-bottom:6px}
+.row input{flex:1}
+pre{font:13px/1.6 "JetBrains Mono",monospace;white-space:pre-wrap;margin:0}
+</style>
+<h1>Just the Docs site builder</h1>
+<main>
+<div class="col">
+<div class="box">
+<label>Site title<input id="title"></label>
+<label>Description<input id="description"></label>
+<label>GitHub user<input id="user" value="martinsolent"></label>
+<label>Repo name<input id="repo"></label>
+<p><small>Creating the repo on GitHub? Leave "Add a README" off, with no .gitignore or licence, so it starts empty. Add the licence later.</small></p>
+<label>Starting colours<select id="color_scheme"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+<label><input type="checkbox" id="search" checked> Search</label>
+<label><input type="checkbox" id="edit_link"> "Edit on GitHub" link</label>
+<label><input type="checkbox" id="toc" checked> Table of contents on section pages</label>
+<small>Always included: light/dark button, tickable checklists, image shrinking, new section and page commands.</small>
+</div>
+<div id="sections"></div>
+<button id="add">Add section</button>
+</div>
+<div class="col">
+<div class="box"><pre id="tree"></pre></div>
+<div class="box" id="errors" role="status"></div>
+<button id="copy">Copy setup for Claude</button>
+<button id="save">Save setup file</button>
+<button id="clear">Start again</button>
+<label>Load a saved setup<input type="file" id="load" accept=".json"></label>
+<p id="message" role="status"></p>
+<textarea id="out" hidden readonly rows="10" style="width:100%" aria-label="Setup text to copy"></textarea>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const text = ['title', 'description', 'user', 'repo', 'color_scheme'], ticks = ['search', 'edit_link', 'toc'];
+let sections = [{title: '', summary: '', tutorials: ['']}];
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+function el(tag, props, ...kids) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...kids);
+  return node;
+}
+function field(label, value, set) {
+  const input = el('input', {value: value, placeholder: label, oninput: () => { set(input.value); update(); }});
+  input.setAttribute('aria-label', label);
+  return input;
+}
+function controls(list, i, what) {
+  const make = (face, name, act) => {
+    const b = el('button', {type: 'button', textContent: face, onclick: () => { act(); render(); }});
+    b.setAttribute('aria-label', name + ' ' + what);
+    return b;
+  };
+  const move = to => { if (to >= 0 && to < list.length) list.splice(to, 0, list.splice(i, 1)[0]); };
+  return [make('↑', 'Move up', () => move(i - 1)), make('↓', 'Move down', () => move(i + 1)), make('✕', 'Remove', () => list.splice(i, 1))];
+}
+function render() {
+  $('sections').replaceChildren(...sections.map((s, i) => el('div', {className: 'box'},
+    el('div', {className: 'row'}, field('Section name', s.title, v => s.title = v), ...controls(sections, i, 'section')),
+    el('div', {className: 'row'}, field('Short description', s.summary, v => s.summary = v)),
+    ...s.tutorials.map((p, j) => el('div', {className: 'row'}, field('Page name', p, v => s.tutorials[j] = v), ...controls(s.tutorials, j, 'page'))),
+    el('button', {type: 'button', textContent: 'Add page', onclick: () => { s.tutorials.push(''); render(); }}))));
+  update();
+}
+function spec() {
+  const out = {};
+  text.forEach(k => out[k] = $(k).value.trim());
+  ticks.forEach(k => out[k] = $(k).checked);
+  out.sections = sections.map(s => ({title: s.title.trim(), summary: s.summary.trim(), tutorials: s.tutorials.map(p => p.trim()).filter(Boolean)}));
+  return out;
+}
+function problems(s) {
+  const found = [], titles = ['home'], folders = [];
+  if (!s.title) found.push('Add a site title.');
+  if (!/^[A-Za-z0-9._-]+$/.test(s.repo)) found.push('Add a repo name without spaces.');
+  if (!s.sections.length) found.push('Add a section.');
+  const check = name => {
+    if (!slug(name) || slug(name) === 'index' || /["\\]/.test(name)) found.push('Use a plain name for "' + name + '".');
+    if (titles.includes(name.toLowerCase())) found.push('"' + name + '" is used twice.');
+    titles.push(name.toLowerCase());
+  };
+  s.sections.forEach(x => {
+    if (!x.title) { found.push('Name every section.'); return; }
+    check(x.title);
+    if (folders.includes(slug(x.title))) found.push('Two sections would share a folder: ' + x.title);
+    folders.push(slug(x.title));
+    if (!x.tutorials.length) found.push('Add a page to ' + x.title + '.');
+    x.tutorials.forEach(check);
+    if (new Set(x.tutorials.map(slug)).size < x.tutorials.length) found.push('Two pages in ' + x.title + ' would share a file name.');
+  });
+  return found;
+}
+function update() {
+  const s = spec();
+  $('tree').textContent = [s.title || 'Untitled', '  Home', ...s.sections.flatMap(x => ['  ' + (x.title || '(section)'), ...x.tutorials.map(p => '      ' + p)])].join('\n');
+  const found = problems(s);
+  $('errors').textContent = found.join(' ') || 'Ready.';
+  $('errors').style.color = found.length ? '#ff7b72' : '#7ee787';
+  $('message').textContent = '';
+  $('out').hidden = true;
+  try { localStorage.setItem('jtd-builder', JSON.stringify({...s, sections: sections})); } catch (e) {}
+}
+function restore(data) {
+  if (!Array.isArray(data.sections)) throw new Error('not a setup');
+  const next = data.sections.map(s => ({title: String(s.title || ''), summary: String(s.summary || ''), tutorials: s.tutorials.map(String)}));
+  text.forEach(k => { if (typeof data[k] === 'string') $(k).value = data[k]; });
+  ticks.forEach(k => { if (typeof data[k] === 'boolean') $(k).checked = data[k]; });
+  sections = next;
+  render();
+}
+function ready() {
+  const s = spec(), found = problems(s);
+  $('message').textContent = found.length ? 'Fix the problems above first.' : '';
+  return found.length ? null : s;
+}
+text.concat(ticks).forEach(k => $(k).addEventListener('input', update));
+$('add').onclick = () => { sections.push({title: '', summary: '', tutorials: ['']}); render(); };
+$('copy').onclick = () => {
+  const s = ready();
+  if (!s) return;
+  const prompt = 'Use the just-the-docs-setup skill to set up a new site in this folder with this spec:\n' + JSON.stringify(s, null, 2);
+  const fallback = () => { $('out').value = prompt; $('out').hidden = false; $('out').select(); $('message').textContent = 'Copy the text below.'; };
+  if (!navigator.clipboard) return fallback();
+  navigator.clipboard.writeText(prompt).then(() => $('message').textContent = 'Copied. Paste it into Claude.', fallback);
+};
+$('save').onclick = () => {
+  const s = ready();
+  if (!s) return;
+  const link = el('a', {href: URL.createObjectURL(new Blob([JSON.stringify(s, null, 2)], {type: 'application/json'})), download: s.repo + '-setup.json'});
+  link.click();
+};
+$('clear').onclick = () => {
+  if (!confirm('Clear everything?')) return;
+  try { localStorage.removeItem('jtd-builder'); } catch (e) {}
+  location.reload();
+};
+$('load').onchange = async () => {
+  try { restore(JSON.parse(await $('load').files[0].text())); }
+  catch (e) { $('message').textContent = 'That file is not a saved setup.'; }
+  $('load').value = '';
+};
+try { restore(JSON.parse(localStorage.getItem('jtd-builder'))); } catch (e) { render(); }
+</script>
+</html>
