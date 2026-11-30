@@ -1,0 +1,20 @@
+<button type="button" id="theme-toggle" class="btn fs-2 mx-3 my-2" style="align-self: center; white-space: nowrap;"></button>
+<script>
+(function () {
+  var button = document.getElementById('theme-toggle');
+  var sheet = document.querySelector('link[rel="stylesheet"]');
+  var start = '{{ site.color_scheme | default: "light" }}';
+  var theme = start;
+  try { theme = localStorage.getItem('theme') || start; } catch (e) {}
+  function show() {
+    sheet.href = sheet.href.replace(/just-the-docs-\w+\.css/, 'just-the-docs-' + theme + '.css');
+    button.textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
+  }
+  button.addEventListener('click', function () {
+    theme = theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('theme', theme); } catch (e) {}
+    show();
+  });
+  show();
+})();
+</script>

@@ -1,0 +1,13 @@
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.task-list-item-checkbox').forEach(function (box, i) {
+    var key = 'tick:' + location.pathname + ':' + i;
+    box.disabled = false;
+    box.setAttribute('aria-label', box.parentElement.textContent.trim());
+    try { box.checked = localStorage.getItem(key) === '1'; } catch (e) {}
+    box.addEventListener('change', function () {
+      try { localStorage.setItem(key, box.checked ? '1' : '0'); } catch (e) {}
+    });
+  });
+});
+</script>

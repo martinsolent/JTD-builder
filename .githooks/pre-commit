@@ -1,0 +1,35 @@
+#!/bin/bash
+# Shrinks new or changed images in assets/images before they are committed (macOS sips).
+MAX=1600
+LIMIT=500000
+cd "$(git rev-parse --show-toplevel)" || exit 0
+bad=0
+root_images() {
+  git show ":$1" | awk '/^[[:space:]]*```/{code=!code; next} !code' |
+    sed -e 's/<!--.*-->//g' -e 's/`[^`]*`//g' |
+    grep -E "!\[[^]]*\]\([[:space:]]*<?/([^/]|$)|<img[^>]*src=[\"']/([^/]|$)"
+}
+while IFS= read -r -d '' f; do
+  hits=$(root_images "$f")
+  [[ -z $hits ]] || { echo "$f: image path starts with / (use ../../assets/...): $hits"; bad=1; }
+done < <(git diff --cached --name-only -z --diff-filter=AMR -- '*.md')
+(( bad == 0 )) || exit 1
+command -v sips >/dev/null || { echo "sips not found: images not shrunk"; exit 0; }
+shopt -s nocasematch
+while IFS= read -r -d '' f; do
+  [[ $f =~ \.(jpg|jpeg|png)$ ]] || continue
+  size=$(wc -c < "$f")
+  wide=$(sips -g pixelWidth "$f" | awk '/pixelWidth/{print $2}')
+  high=$(sips -g pixelHeight "$f" | awk '/pixelHeight/{print $2}')
+  [[ -n $wide && -n $high ]] || continue
+  big=0
+  if (( wide > MAX || high > MAX )); then big=1; fi
+  (( big == 1 || size > LIMIT )) || continue
+  args=()
+  if (( big == 1 )); then args+=(-Z "$MAX"); fi
+  if [[ $f =~ \.(jpg|jpeg)$ ]]; then args+=(-s formatOptions 80); fi
+  (( ${#args[@]} )) || { echo "Still large, check by hand: $f"; continue; }
+  sips "${args[@]}" "$f" >/dev/null && git add -- "$f"
+  echo "Shrunk $f: $size to $(( $(wc -c < "$f") )) bytes"
+done < <(git diff --cached --name-only -z --diff-filter=AMR -- assets/images)
+exit 0
